@@ -41,7 +41,8 @@ export function Feature({ room, config }: Props) {
   );
   const holder = game && players.length ? players[game.turn % players.length] : undefined;
   const myTurn = holder === room?.peerId;
-  const clue = game ? CLUES[game.turn % CLUES.length] : "Start a round to draw a clue.";
+  const alone = players.length < 2;
+  const clue = game && CLUES[game.turn % CLUES.length];
   const start = () =>
     room && !game && gameStore.add({ id: "game", turn: 0, score: 0, updatedAt: Date.now() });
   const advance = (scored: boolean) => {
@@ -62,16 +63,33 @@ export function Feature({ room, config }: Props) {
   return (
     <main className="heads">
       <p className="eyebrow">Clue relay</p>
-      <h1>Hold it high. Guess it fast.</h1>
+      <h1>Everyone sees the word. Except you.</h1>
       <p role="status" aria-live="polite">
-        {game
-          ? `Turn ${game.turn + 1}. ${myTurn ? "Your device has the clue." : "Another peer has the clue."}`
-          : "Ready to start."}
+        {!game
+          ? "One of you guesses. The word shows on all the other phones."
+          : `Turn ${game.turn + 1}. ${myTurn ? "You guess." : "Help the player guess, and do not say the word."}`}
       </p>
       <section>
-        <p className="eyebrow">Secret-ish clue</p>
-        <h2>{clue}</h2>
-        <p>Score: {game?.score ?? 0} · stable player order makes the holder deterministic.</p>
+        {!game ? (
+          <h2>Ready?</h2>
+        ) : myTurn ? (
+          <>
+            <p className="eyebrow">Your turn to guess</p>
+            <h2>?</h2>
+            <p>
+              {alone
+                ? "Nobody else is here yet. Tap Invite: the word shows on the other phones."
+                : "The word is on the other phones. Ask, listen, guess."}
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="eyebrow">The word</p>
+            <h2>{clue}</h2>
+            <p>Turn the phone away from the player.</p>
+          </>
+        )}
+        <p>Guessed together: {game?.score ?? 0}</p>
         {!game ? (
           <button onClick={start}>Start clue relay</button>
         ) : (
@@ -86,7 +104,9 @@ export function Feature({ room, config }: Props) {
         )}
       </section>
       <p className="hint">
-        The holder should keep this screen facing themselves while other peers give clues.
+        {game && !myTurn
+          ? "Only the player who guesses can pass the turn on."
+          : "After each word the turn goes to the next phone."}
       </p>
     </main>
   );
