@@ -63,7 +63,11 @@ export function Feature({ room, config }: Props) {
   return (
     <main className="heads">
       <p className="eyebrow">Clue relay</p>
-      <h1>Everyone sees the word. Except you.</h1>
+      <h1>
+        {game && !myTurn
+          ? "You see the word. The player does not."
+          : "Everyone sees the word. Except you."}
+      </h1>
       <p role="status" aria-live="polite">
         {!game
           ? "One of you guesses. The word shows on all the other phones."
